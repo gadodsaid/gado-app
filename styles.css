@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#fdf8ec;color:#222;font-size:18px;padding-bottom:88px}
+#topbar{position:sticky;top:0;z-index:5;background:#1f2a37;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+#topbar h1{font-size:21px;margin:0;flex:1;text-align:center}
+#topbar .who{font-size:14px;color:#f5c542}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #eadfc2;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1}
+button,.btn{background:#d4a017;color:#1f2a37;border:0;border-radius:14px;padding:13px 18px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+button.secondary{background:#eef2f5;color:#1f2a37}
+button.danger{background:#b3261e;color:#fff}
+button.ghost{background:transparent;color:#1f2a37;border:2px solid #1f2a37}
+.back{background:#fff;color:#1f2a37;padding:9px 16px}
+input,select,textarea{width:100%;padding:13px;border:1.5px solid #d8c690;border-radius:12px;font-size:17px;font-family:inherit;margin:6px 0 14px;background:#fff}
+label{font-weight:700;color:#1f2a37}
+.big{font-size:42px;font-weight:900;color:#1f2a37}
+.muted{color:#666}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .card{margin:0;text-align:center;cursor:pointer}
+#bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fff;border-top:1px solid #eadfc2;display:flex}
+#bottomnav button{flex:1;background:none;color:#1f2a37;border-radius:0;padding:13px 2px;font-size:15px;font-weight:700}
+#bottomnav button.active{background:#fdf0d0;color:#8a6408}
+.kv{margin:8px 0}.kv b{color:#1f2a37}
+.code{font-size:30px;font-weight:900;letter-spacing:3px;text-align:center;background:#fdf0d0;border-radius:14px;padding:16px;direction:ltr}
+.badge{background:#fdf0d0;color:#8a6408;border-radius:999px;padding:3px 14px;font-weight:800;white-space:nowrap;font-size:14px}
+.badge.admin{background:#1f2a37;color:#f5c542}
+.badge.done{background:#e2f2e4;color:#1e6b2a}
+h2{color:#1f2a37}
+.welcome{text-align:center}
+.star{font-size:56px}
