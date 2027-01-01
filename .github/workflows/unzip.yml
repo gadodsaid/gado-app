@@ -1,0 +1,19 @@
+name: Unzip landing
+on:
+  push:
+    paths: ['gado-landing-v2.1.zip']
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o gado-landing-v2.1.zip -d .
+          rm gado-landing-v2.1.zip .github/workflows/unzip.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish Gado 2.1 landing" || exit 0
+          git push
