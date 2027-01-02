@@ -43,6 +43,9 @@
   #msg.ok { color: #a8e6a1; }
   #versionInfo { margin-top: 14px; font-size: 14px; color: #cfc7ab; line-height: 1.8; }
   .hidden { display: none; }
+  button.secondary { background: #2a333f; color: #f3ead2; }
+  #shareLink { margin-top: 14px; padding: 12px; border: 1px dashed #c9a227; border-radius: 10px;
+    font-size: 15px; line-height: 1.8; word-break: break-all; user-select: all; }
 </style>
 </head>
 <body>
@@ -53,9 +56,12 @@
   سجّل الدخول بالبريد الإلكتروني والرمز، ثم نزّل أحدث إصدار.<br>
   الإصدار الجديد يستبدل الإصدارات قبله تمامًا ويحل محلها.</p>
 
-  <section id="updateBox" aria-label="تحديث التطبيق">
-    <button id="updateBtn" type="button">تحديث إلى أحدث إصدار</button>
-    <p class="sub">إذا كان التطبيق القديم منصّبًا عندك، اضغط هذا الزر أولًا. سيُلغي النسخة القديمة المحفوظة على الجهاز ويعيد فتح أحدث صفحة، بلا حذف بياناتك على الخادم.</p>
+  <section id="updateBox" aria-label="مشاركة التطبيق وتحديثه">
+    <button id="shareBtn" type="button">مشاركة التطبيق</button>
+    <button id="checkBtn" type="button" class="secondary">تحقق من التحديثات</button>
+    <p class="sub">زر المشاركة يفتح مشاركة جهازك مباشرة برابط هذه الصفحة العام فقط. ويُفحص أحدث إصدار تلقائيًا عند فتح الصفحة، وزر التحقق يعيد الفحص متى شئت قبل الدخول، بلا أي بيانات وبلا رابط تنزيل. إن كان إصدارك أقل من أحدث إصدار، سجّل الدخول ثم اضغط «حدّث الآن»؛ يثبت فوق القديم بنفس التوقيع وبلا فقدان بيانات.</p>
+    <button id="updateBtn" type="button" class="secondary">إلغاء النسخة القديمة وفتح أحدث صفحة</button>
+    <p class="sub">إذا كان التطبيق القديم منصّبًا عندك من المتصفح، اضغط هذا الزر أولًا. سيُلغي النسخة القديمة المحفوظة على الجهاز ويعيد فتح أحدث صفحة، بلا حذف بياناتك على الخادم.</p>
   </section>
 
   <section id="setupBox" class="hidden">
@@ -78,11 +84,14 @@
 
   <section id="downloadBox" class="hidden">
     <p class="sub" id="welcome"></p>
-    <button id="downloadBtn" type="button">تنزيل أحدث إصدار</button>
-    <button id="logoutBtn" type="button" style="background:#2a333f;color:#f3ead2">تسجيل الخروج</button>
+    <button id="downloadBtn" type="button">حدّث الآن — تنزيل أحدث إصدار</button>
+    <button id="checkBtn2" type="button" class="secondary">تحقق من التحديثات</button>
+    <button id="shareBtn2" type="button" class="secondary">مشاركة التطبيق</button>
+    <button id="logoutBtn" type="button" class="secondary">تسجيل الخروج</button>
   </section>
 
   <div id="msg" role="status"></div>
+  <div id="shareLink" class="hidden"></div>
   <div id="versionInfo"></div>
 </main>
 
@@ -118,15 +127,94 @@
     }).then(function (r) { return r.json(); });
   }
 
-  // عرض رقم أحدث إصدار وملاحظاته (بلا أي بيانات وبلا رابط تنزيل)
-  if (GATEWAY_URL.indexOf("PUT_") !== 0) {
-    call({ action: "version" }).then(function (v) {
-      if (v && v.ok) {
-        document.getElementById("versionInfo").textContent =
-          "أحدث إصدار: " + v.versionName + (v.notesAr ? " — " + v.notesAr : "");
-      }
-    }).catch(function () {});
+  // الرابط العام الوحيد الذي يُشارَك أبدًا: رابط البوابة نفسه،
+  // لا رابط إعداد ولا إعادة تعيين ولا جلسة، حتى لو فُتحت الصفحة برابط إعداد.
+  var PUBLIC_APP_URL = "https://gadodsaid.github.io/gado-app/";
+
+  function showShareLink() {
+    var box = document.getElementById("shareLink");
+    box.textContent = "انسخ رابط التطبيق يدويًا: " + PUBLIC_APP_URL;
+    box.classList.remove("hidden");
   }
+  function copyShareLink() {
+    function done() {
+      document.getElementById("shareLink").classList.add("hidden");
+      show("نُسخ رابط التطبيق ✓ الصقه وابعه لمن تريد.", "ok");
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = PUBLIC_APP_URL;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (!ok) throw new Error("copy failed");
+        done();
+      } catch (e) {
+        show("تعذّر النسخ على هذا الجهاز.", "err");
+        showShareLink();
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(PUBLIC_APP_URL).then(done).catch(fallback);
+    } else fallback();
+  }
+  // مشاركة النظام مباشرة، وعند غيابها نسخ الرابط، وصمت تام عند الإلغاء
+  function shareApp() {
+    if (navigator.share) {
+      navigator.share({
+        title: "Gado",
+        text: "تطبيق Gado للمراسلة والدردشة: كتابة وصوت وصور ومكالمات.",
+        url: PUBLIC_APP_URL
+      }).catch(function (e) {
+        if (e && e.name === "AbortError") return; // ألغى المستخدم: لا رسالة
+        copyShareLink();
+      });
+    } else copyShareLink();
+  }
+  document.getElementById("shareBtn").addEventListener("click", shareApp);
+  document.getElementById("shareBtn2").addEventListener("click", shareApp);
+
+  // فحص التحديثات بفعل version العام نفسه: رقم الإصدار وملاحظاته فقط،
+  // بلا بيانات وبلا رابط تنزيل قبل الدخول. يعمل تلقائيًا عند الفتح،
+  // وزرّا «تحقق من التحديثات» (قبل الدخول وبعده) يستعملان الدالة نفسها.
+  // صفحة التنزيل لا تعرف إصدار التطبيق المنصّب، فلا تدّعي وحدها أنك على
+  // أحدث إصدار؛ تطلب مقارنة الرقم بإصدارك داخل التطبيق (الإعدادات).
+  function checkUpdates(manual, btn) {
+    if (GATEWAY_URL.indexOf("PUT_") === 0) {
+      if (manual) show("الصفحة غير مربوطة بالخادم بعد. تواصل مع المشرف الرئيسي.", "err");
+      return;
+    }
+    if (btn) btn.disabled = true;
+    if (manual) show("جارٍ التحقق من التحديثات…");
+    call({ action: "version" }).then(function (v) {
+      if (btn) btn.disabled = false;
+      if (!v || !v.ok) {
+        if (manual) show("تعذّر التحقق من التحديثات الآن، حاول من جديد.", "err");
+        return;
+      }
+      document.getElementById("versionInfo").textContent =
+        "أحدث إصدار: " + v.versionName + (v.notesAr ? " — " + v.notesAr : "");
+      if (manual) show(
+        "أحدث إصدار متاح الآن هو (" + v.versionName + "). قارنه بإصدارك داخل التطبيق " +
+        "(الإعدادات): إن تطابقا فأنت على أحدث إصدار ✓، وإن كان إصدارك أقل " +
+        (sessionToken ? "اضغط «حدّث الآن» أعلاه" : "سجّل الدخول هنا ثم اضغط «حدّث الآن»") +
+        "، فيثبت فوق القديم بلا فقدان بيانات.", "ok");
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      if (manual) show("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول من جديد.", "err");
+    });
+  }
+  document.getElementById("checkBtn").addEventListener("click", function () {
+    checkUpdates(true, this);
+  });
+  document.getElementById("checkBtn2").addEventListener("click", function () {
+    checkUpdates(true, this);
+  });
+  checkUpdates(false, null); // فحص تلقائي عند الفتح
 
   // رابط إعداد لمرة واحدة: يأتي بعد # فلا يصل إلى خادم الصفحة،
   // ونمسحه من شريط العنوان فورًا حتى لا يبقى في سجل المتصفح.
